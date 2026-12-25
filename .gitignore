@@ -1,0 +1,14 @@
+.codex/
+.scratch/
+node_modules/
+dist/
+.DS_Store
+.vscode/
+*.log
+.env*
+test-results/
+playwright-report/
+
+upload/
+generated_images/
+offline/

@@ -1,0 +1,22 @@
+{
+  "name": "evan-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/finish.mjs",
+    "preview": "vite preview",
+    "test": "npm run build && playwright test",
+    "standalone": "npm run build && node scripts/standalone.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

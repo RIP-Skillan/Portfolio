@@ -1,0 +1,127 @@
+import { test, expect } from '@playwright/test'
+
+test('requests only local assets on load and fits desktop through small phones', async ({page}) => {
+  const hosts = new Set<string>()
+  page.on('request', r => hosts.add(new URL(r.url()).hostname))
+  await page.goto('/')
+  for (const width of [1440, 1024, 768, 741, 540, 390, 320]) {
+    await page.setViewportSize({width, height: 900})
+    await expect(page.getByRole('heading',{name:/Evan M Anto/})).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    const lines = await page.locator('h1').evaluate(h => h.clientHeight/parseFloat(getComputedStyle(h).lineHeight))
+    expect(lines).toBeLessThan(1.2)
+  }
+  expect([...hosts]).toEqual(['127.0.0.1'])
+  await page.locator('footer').scrollIntoViewIfNeeded()
+  await expect.poll(() => page.evaluate(() => [...document.images].every(i=>i.naturalWidth>0))).toBe(true)
+})
+
+test('switches theme, remembers it and provides a PDF', async ({page}) => {
+  await page.emulateMedia({colorScheme:'dark'})
+  await page.goto('/')
+  const toggle = page.getByRole('button',{name:'Dark mode'})
+  await expect(toggle).toHaveAttribute('aria-pressed','true')
+  await toggle.click()
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed','false')
+  const download = page.waitForEvent('download')
+  await page.locator('.resume').click()
+  expect((await download).suggestedFilename()).toBe('Evan-M-Anto.pdf')
+  const res = await page.request.get('/Evan-M-Anto.pdf')
+  expect((await res.body()).subarray(0,5).toString()).toBe('%PDF-')
+})
+
+test('navigates the work and opens all project stories with keyboard focus return', async ({page}) => {
+  await page.goto('/')
+  await page.getByText('View work',{exact:true}).click()
+  await expect(page).toHaveURL(/#work$/)
+  await expect(page.locator('nav [aria-current]')).toHaveText('Work')
+  const links = page.locator('article a')
+  await expect(links).toHaveCount(3)
+  for (const link of await links.all()) {
+    await link.focus()
+    await link.press('Enter')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('h2')).toHaveText((await link.innerText()).trim())
+    await expect(dialog.locator('.primary')).toHaveAttribute('href', (await link.getAttribute('href'))!)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(link).toBeFocused()
+  }
+})
+
+test('touch menu opens, selects contact, copies email and returns to the top', async ({browser,baseURL}) => {
+  const page = await browser.newPage({baseURL, hasTouch:true, isMobile:true, viewport:{width:375,height:812},
+    reducedMotion:'reduce', permissions:['clipboard-read','clipboard-write']})
+  await page.goto('/')
+  await page.getByLabel('Open navigation').tap()
+  await page.getByRole('link',{name:'Contact'}).tap()
+  await expect(page.locator('nav')).toBeHidden()
+  await expect(page).toHaveURL(/#contact$/)
+  await page.getByLabel('Copy email address').tap()
+  await expect(page.locator('.email [role=status]')).toHaveText('Email copied')
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('evanradiant@gmail.com')
+  await page.getByText('Back to top').tap()
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  await page.close()
+})
+
+test('renders a cached list when GitHub is unavailable', async ({page}) => {
+  await page.route('https://api.github.com/**', route=>route.abort())
+  await page.goto('/')
+  await page.locator('#all-projects').click()
+  await expect(page.locator('.feed-intro')).toContainText('Showing saved projects')
+  await expect(page.locator('dialog')).toContainText('Mini Job Board')
+  await page.getByRole('button',{name:'Close dialog'}).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('updates, filters and caches the public repo list without accepting remote HTML or links', async ({page}) => {
+  let requests = 0
+  const repo = { name:'fresh-code', language:'Rust', pushed_at:'2026-10-01T12:00:00Z',html_url:'https://example.com/' }
+  await page.route('https://api.github.com/**', async route => {
+    requests++
+    await route.fulfill({json:[repo,{...repo,name:'fork',fork:true},{...repo,name:'archive',archived:true},
+      {...repo,name:'night-shift'},{...repo,name:'<svg/>'}, {...repo,name:'private',private:true}]})
+  })
+  await page.goto('/')
+  await page.locator('#all-projects').click()
+  await expect(page.locator('.feed-intro')).toContainText('Updated from GitHub')
+  await expect(page.locator('dialog li')).toHaveCount(1)
+  await expect(page.locator('dialog li a')).toHaveAttribute('href','https://github.com/RIP-Skillan/fresh-code')
+  await page.keyboard.press('Escape')
+  await page.locator('#all-projects').click()
+  await expect(page.locator('.feed-intro')).toContainText('Recently updated')
+  expect(requests).toBe(1)
+})
+
+test('the sculpture responds to arrow keys and dragging, then stops drawing', async ({page}) => {
+  await page.goto('/')
+  const canvas = page.locator('canvas')
+  const snapshot = () => canvas.evaluate(c => (c as HTMLCanvasElement).toDataURL())
+  await canvas.focus()
+  await page.waitForFunction(()=>document.querySelector('canvas')!.width !== 500)
+  const first = await snapshot()
+  await canvas.press('ArrowUp')
+  await expect.poll(async () => (await snapshot()) !== first).toBe(true)
+  const afterKey = await snapshot()
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x+80,box.y+80)
+  await page.mouse.down()
+  await page.mouse.move(box.x+160,box.y+140)
+  await page.mouse.up()
+  await expect.poll(async () => (await snapshot()) !== afterKey).toBe(true)
+  await canvas.press('Home')
+  await expect.poll(async () => (await snapshot()) === first).toBe(true)
+})
+
+test('basic content and links work with JavaScript disabled', async ({browser,baseURL}) => {
+  const page = await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width:360,height:770}})
+  await page.goto('/')
+  await expect(page.locator('nav')).toBeVisible()
+  await expect(page.locator('.theme')).toBeHidden()
+  await expect(page.locator('article a').nth(1)).toHaveAttribute('href', /Geeks-Messenger$/)
+  await expect(page.locator('.email a')).toHaveAttribute('href',/^mailto:/)
+  await page.close()
+})
