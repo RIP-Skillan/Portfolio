@@ -5,13 +5,12 @@ const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.
 const root = document.documentElement
 const theme = get('button.theme')
 const pref = matchMedia('(prefers-color-scheme: dark)')
-const redraw = mountKnot(get<HTMLCanvasElement>('canvas'))
+mountKnot(get<HTMLCanvasElement>('canvas'))
 function syncTheme() {
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : pref.matches
   theme.setAttribute('aria-pressed', String(dark))
   theme.setAttribute('aria-label', 'Dark mode')
   theme.title = dark ? 'Switch to light mode' : 'Switch to dark mode'
-  redraw()
 }
 theme.hidden = false
 syncTheme()

@@ -1,15 +1,16 @@
 // Cross-sections of a trefoil curve project to ellipses. Cache the centre and
 // unit tangent of each ring, so the drag handler only needs a rotation matrix.
 const { sin, cos, PI, hypot, abs, min, max, atan2 } = Math
-const count = 364
+const count = 288
+const loop = 1.12
 const rings = Array.from({ length: count }, (_, i) => {
   const t = 2 * PI * i / count
-  const dx = 1.35 * cos(t) + 4 * cos(2 * t)
-  const dy = -1.35 * sin(t) + 4 * sin(2 * t)
+  const dx = loop * cos(t) + 4 * cos(2 * t)
+  const dy = -loop * sin(t) + 4 * sin(2 * t)
   const dz = -3.96 * cos(3 * t)
   const len = hypot(dx, dy, dz)
   return {
-    x: 1.35 * sin(t) + 2 * sin(2*t), y: 1.35 * cos(t) - 2 * cos(2*t), z: -1.32 * sin(3*t),
+    x: loop * sin(t) + 2 * sin(2*t), y: loop * cos(t) - 2 * cos(2*t), z: -1.32 * sin(3*t),
     dx: dx/len, dy: dy/len, dz: dz/len,
     left: 0, top: 0, depth: 0, angle: 0, tilt: 0,
   }
@@ -17,52 +18,58 @@ const rings = Array.from({ length: count }, (_, i) => {
 
 export function mountKnot(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return
   const stage = canvas.parentElement!
   stage.hidden = false
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const startYaw = 0.06, startPitch = -0.12
+  const startYaw = 0.05, startPitch = -0.06
   let yaw = startYaw, pitch = startPitch
   let angleX = yaw + (motion.matches ? 0 : 0.38), angleY = pitch
   let lookX = 0, lookY = 0
   let onScreen = false, frame = 0
-  let ink = '', paper = '', accent = ''
+  const radius = 39
+  // Reuse the same lighting in each ring's local coordinates.
+  const light = ctx.createLinearGradient(-20, -40, 20, 40)
+  light.addColorStop(0, '#ff7237')
+  light.addColorStop(.19, '#ff9858')
+  light.addColorStop(.46, '#ff4b0b')
+  light.addColorStop(.76, '#c92800')
+  light.addColorStop(1, '#761100')
 
   function paint(g: CanvasRenderingContext2D) {
     const u = cos(angleX), v = sin(angleX), a = cos(angleY), b = sin(angleY)
-    const c = cos(.36), s = sin(.36)
+    const c = cos(.34), s = sin(.34)
     let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity
     for (const p of rings) {
       const x = u*p.x - v*p.z, y = a*p.y - b*(v*p.x + u*p.z)
       const tx = u*p.dx - v*p.dz, ty = a*p.dy - b*(v*p.dx + u*p.dz)
-      p.left = 54 * (c*x - s*y)
-      p.top = 45 * (s*x + c*y)
+      p.left = 58 * (c*x - s*y)
+      p.top = 48 * (s*x + c*y)
       p.depth = b*p.y + a*(v*p.x + u*p.z)
       p.angle = atan2(s*tx + c*ty, c*tx - s*ty)
-      p.tilt = abs(b*p.dy + a*(v*p.dx + u*p.dz))
+      // Give the ribs enough thickness to touch even when seen edge-on.
+      const tz = b*p.dy + a*(v*p.dx + u*p.dz)
+      p.tilt = Math.sqrt(tz*tz + .018)
       x1 = min(x1,p.left); x2 = max(x2,p.left)
       y1 = min(y1,p.top); y2 = max(y2,p.top)
     }
     rings.sort((p,q) => p.depth-q.depth)
     const centerX = 250 - (x1+x2)/2, centerY = 205 - (y1+y2)/2
-    g.clearRect(0,0,500,410)
-    g.lineWidth = 1.6
-    g.strokeStyle = ink
-    g.fillStyle = paper+'30'
+    const scale = canvas.width / 500
+    g.resetTransform()
+    g.clearRect(0, 0, canvas.width, canvas.height)
+    g.fillStyle = light
+    g.lineWidth = 1.1
+    g.strokeStyle = '#5b160b99'
     for (const p of rings) {
+      // Slide the light up on distant rings so the front loops cast a shadow.
+      const shade = min(26, max(-4, 6 - 10*p.depth))
+      g.setTransform(scale, 0, 0, scale, (centerX+p.left)*scale, (centerY+p.top-shade)*scale)
       g.beginPath()
-      g.ellipse(centerX+p.left, centerY+p.top, p.tilt*44, 44, p.angle, 0, 2*PI)
+      g.ellipse(0, shade, p.tilt*radius, radius, p.angle, 0, 2*PI)
       g.fill()
       g.stroke()
     }
-    // Two registration dots follow the orientation of the sculpture.
-    g.fillStyle = accent
-    g.beginPath()
-    g.arc(427 + 10*sin(angleX), 70 + 12*sin(angleY), 8, 0, 2*PI)
-    g.fill()
-    g.beginPath()
-    g.arc(54 - 9*sin(angleX), 302 - 12*sin(angleY), 4.5, 0, 2*PI)
-    g.fill()
   }
 
   let lastTime = 0
@@ -81,13 +88,6 @@ export function mountKnot(canvas: HTMLCanvasElement) {
   }
   function requestDraw() {
     if (onScreen && !frame && !document.hidden) frame = requestAnimationFrame(tick)
-  }
-  function updateColors() {
-    const css = getComputedStyle(document.documentElement)
-    ink = css.getPropertyValue('--ink').trim()
-    paper = css.getPropertyValue('--paper').trim()
-    accent = css.getPropertyValue('--accent').trim()
-    if (onScreen && ctx) paint(ctx)
   }
   let drag: { id: number, x: number, y: number, yaw: number, pitch: number } | undefined
   canvas.addEventListener('pointerdown', e => {
@@ -129,7 +129,6 @@ export function mountKnot(canvas: HTMLCanvasElement) {
     const width = min(1100, Math.round(canvas.clientWidth*2))
     canvas.width = width
     canvas.height = Math.round(width*.82)
-    ctx.setTransform(width/500,0,0,width/500,0,0)
     requestDraw()
   }).observe(canvas)
   new IntersectionObserver(([entry]) => {
@@ -137,6 +136,4 @@ export function mountKnot(canvas: HTMLCanvasElement) {
     requestDraw()
   }).observe(canvas)
   document.addEventListener('visibilitychange', requestDraw)
-  updateColors()
-  return updateColors
 }

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 40">
-  <style>path {fill:#131314}@media(prefers-color-scheme:dark){path{fill:#fafafa}}</style>
-  <path d="M11 3h34l-4 8H7zm-4 13h26l-4 8H3zm-4 13h23l-4 8H0z"/>
-  <circle fill="#ff561e" cx="34" cy="33" r="4.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40">
+  <style>path {fill:#191916}@media(prefers-color-scheme:dark){path{fill:#f8f7f2}}</style>
+  <path d="M13 3h34l-4 8H9zM9 16h29l-4 8H5zM5 29h24l-4 8H1z"/>
+  <circle fill="#ff4d0b" cx="36" cy="33" r="4.5"/>
 </svg>
