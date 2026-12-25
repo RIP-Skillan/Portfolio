@@ -74,14 +74,27 @@ window.addEventListener('resize', currentSection)
 window.addEventListener('hashchange', currentSection)
 
 const dialog = get<HTMLDialogElement>('dialog')
+const title = get('#dialog-title')
+const art = get('.dialog-art')
 const content = get('.dialog-body')
-const open = () => {
-  dialog.showModal()
-  dialog.scrollTop = 0
+const controls = get('.project-controls')
+const closeButton = get('.close')
+let repoRequest: AbortController | undefined
+
+function clearDialog() {
+  repoRequest?.abort()
+  repoRequest = undefined
+  art.replaceChildren()
+  content.replaceChildren()
+  title.textContent = ''
 }
-get('.close').onclick = () => dialog.close()
+
+closeButton.onclick = () => dialog.close()
 dialog.onclick = e => { if (e.target === dialog) dialog.close() }
-dialog.addEventListener('close', () => content.replaceChildren())
+dialog.addEventListener('close', () => {
+  // A queued close event can arrive after another project has opened.
+  if (!dialog.open) clearDialog()
+})
 
 function intercept(link: HTMLAnchorElement, handler: () => void) {
   link.setAttribute('aria-haspopup','dialog')
@@ -91,31 +104,51 @@ function intercept(link: HTMLAnchorElement, handler: () => void) {
     handler()
   })
 }
-for (const article of document.querySelectorAll('article')) {
-  const link = article.querySelector('a')!
-  intercept(link, () => {
-    const detail = document.createElement('div')
-    detail.className = 'detail'
-    const title = document.createElement('h2')
-    title.id = 'dialog-title'
-    title.textContent = link.textContent
-    detail.append(title, article.querySelector('template')!.content.cloneNode(true))
-    content.replaceChildren(article.querySelector('.cover')!.cloneNode(true), detail)
-    open()
-  })
+const projects = [...document.querySelectorAll('.projects article')]
+let projectIndex = 0
+
+function showProject(index: number) {
+  projectIndex = (index + projects.length) % projects.length
+  const article = projects[projectIndex]
+  // The outgoing project's link is about to leave the tab order.
+  if (content.contains(document.activeElement)) closeButton.focus({ preventScroll: true })
+  title.textContent = article.querySelector('a')!.textContent
+  art.replaceChildren(article.querySelector('.cover')!.cloneNode(true))
+  content.replaceChildren(article.querySelector('template')!.content.cloneNode(true))
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = 0
 }
 
+projects.forEach((article, index) => {
+  intercept(article.querySelector('a')!, () => {
+    clearDialog()
+    controls.hidden = projects.length < 2
+    showProject(index)
+  })
+})
+
+get('.previous').onclick = () => showProject(projectIndex - 1)
+get('.next').onclick = () => showProject(projectIndex + 1)
+dialog.addEventListener('keydown', event => {
+  if (controls.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  showProject(projectIndex + (event.key === 'ArrowLeft' ? -1 : 1))
+})
+
 intercept(get<HTMLAnchorElement>('#all-projects'), () => {
-  const controller = new AbortController()
-  dialog.addEventListener('close', () => controller.abort(), {once: true})
+  clearDialog()
+  controls.hidden = true
+  title.textContent = 'GitHub projects'
+  repoRequest = new AbortController()
   content.innerHTML = `<div class="repo-view">
-    <h2 id="dialog-title">GitHub projects</h2>
     <p class="feed-intro" role="status"></p>
     <ul></ul>
     <a class="text-link" href="https://github.com/${account}?tab=repositories" target="_blank" rel="noopener">See all on GitHub <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
     </div>`
   const list = get('.repo-view ul'), info = get('.feed-intro')
-  open()
+  dialog.showModal()
+  dialog.scrollTop = 0
   const months = new Intl.DateTimeFormat('en', {month:'short', year:'numeric',timeZone:'UTC'})
   let previous = ''
   loadRepos((repos, label) => {
@@ -136,8 +169,8 @@ intercept(get<HTMLAnchorElement>('#all-projects'), () => {
       li.append(a)
       return li
     }))
-    if (focusedURL) ([...list.querySelectorAll('a')].find(a => a.href === focusedURL) ?? get('.close')).focus()
-  }, controller.signal)
+    if (focusedURL) ([...list.querySelectorAll('a')].find(a => a.href === focusedURL) ?? closeButton).focus()
+  }, repoRequest.signal)
 })
 
 const copy = get('.copy')

@@ -51,6 +51,51 @@ test('navigates the work and opens all project stories with keyboard focus retur
   }
 })
 
+test('browses featured projects by touch and keyboard without losing focus', async ({browser, baseURL}) => {
+  const page = await browser.newPage({
+    baseURL, hasTouch: true, isMobile: true, viewport: {width: 320, height: 568}, reducedMotion: 'reduce',
+  })
+  await page.goto('/')
+  const first = page.getByRole('link', {name: 'Kafka OS'})
+  await first.tap()
+  const dialog = page.getByRole('dialog')
+  const title = dialog.getByRole('heading')
+  await dialog.getByRole('button', {name: 'Previous project'}).tap()
+  await expect(title).toHaveText('Parallel Image Filtering')
+  await dialog.getByRole('button', {name: 'Next project'}).tap()
+  await expect(title).toHaveText('Kafka OS')
+  await dialog.getByRole('link').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(title).toHaveText('Geeks Messenger')
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://github.com/RIP-Skillan/Geeks-Messenger')
+  await expect(dialog.getByRole('button', {name: 'Close dialog'})).toBeFocused()
+  await expect(dialog).toHaveJSProperty('scrollTop', 0)
+  await page.keyboard.press('ArrowLeft')
+  await expect(title).toHaveText('Kafka OS')
+  await page.keyboard.press('Escape')
+  await expect(first).toBeFocused()
+  await page.close()
+})
+
+test('a delayed close event cannot clear a newly opened project list', async ({page}) => {
+  await page.route('https://api.github.com/**', route => route.fulfill({json: []}))
+  await page.goto('/')
+  await page.getByRole('link', {name: 'Kafka OS'}).click()
+  await page.evaluate(async () => {
+    const dialog = document.querySelector('dialog')!
+    const closed = new Promise<void>(resolve => {
+      dialog.addEventListener('close', () => resolve(), {once: true})
+    })
+    dialog.close()
+    document.getElementById('all-projects')!.click()
+    await closed
+  })
+  await page.keyboard.press('ArrowRight')
+  const dialog = page.getByRole('dialog', {name: 'GitHub projects'})
+  await expect(dialog.getByRole('status')).toContainText('Updated from GitHub')
+  await expect(dialog.getByRole('button', {name: 'Next project'})).toBeHidden()
+})
+
 test('touch menu opens, selects contact, copies email and returns to the top', async ({browser,baseURL}) => {
   const page = await browser.newPage({baseURL, hasTouch:true, isMobile:true, viewport:{width:375,height:812},
     reducedMotion:'reduce', permissions:['clipboard-read','clipboard-write']})
