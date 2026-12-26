@@ -2,7 +2,7 @@
 
 My portfolio brings together projects in operating systems, networking, and parallel computing. I built it with HTML, CSS, TypeScript, and Vite. The production site runs as static files with no runtime dependencies.
 
-[GitHub](https://github.com/RIP-Skillan) · [LinkedIn](https://www.linkedin.com/in/evan-m-anto) · [Résumé](public/Evan-M-Anto.pdf)
+[Evan M Anto’s portfolio](https://rip-skillan.github.io/Portfolio/) · [GitHub](https://github.com/RIP-Skillan) · [LinkedIn](https://www.linkedin.com/in/evan-m-anto) · [Résumé](public/Evan-M-Anto.pdf)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/portfolio-dark.jpg">
@@ -60,7 +60,7 @@ The [Playwright tests](tests/portfolio.spec.ts) cover responsive layouts from 32
 | File | Content |
 | --- | --- |
 | [index.html](index.html) | Introduction, profile links, project cards and detail templates, experience, and contact information |
-| [public/images/](public/images/) | Portrait and 780 × 500 pixel project covers in AVIF format |
+| [public/images/](public/images/) | AVIF portrait and project covers, plus the [1200 × 630 sharing preview](public/images/evan-m-anto.jpg) |
 | [public/Evan-M-Anto.pdf](public/Evan-M-Anto.pdf) | Public résumé used by the download and preview links |
 | [src/main.ts](src/main.ts) | Navigation, theme switcher, dialogs, and clipboard controls |
 
@@ -75,6 +75,14 @@ To update the portrait, keep the original in the Git-ignored `upload/` folder an
 3. Open **Actions → Publish portfolio** and run the workflow. The deployment job reports the published URL.
 
 The [Pages workflow](.github/workflows/pages.yml) runs on subsequent pushes to `main`. It builds the site, runs the browser tests, and deploys `dist/` after they pass. Relative asset paths support hosting at the domain root or under a repository path.
+
+## Search visibility
+
+The homepage identifies Evan M Anto in its title, introduction and [profile structured data](https://developers.google.com/search/docs/appearance/structured-data/profile-page). If the site moves, update the absolute URLs in [index.html](index.html), the [sitemap](public/sitemap.xml), the [search tests](tests/seo.spec.ts) and this README. Keep the profile links in the footer and the `sameAs` list in sync.
+
+1. Add `https://rip-skillan.github.io/Portfolio/` as a **URL prefix** property in [Google Search Console](https://search.google.com/search-console/).
+2. For [HTML file verification](https://support.google.com/webmasters/answer/9008080), place the downloaded file unchanged in `public/`. After the reviewed branch is deployed, click **Verify** and keep the file in place.
+3. Submit [sitemap.xml](https://rip-skillan.github.io/Portfolio/sitemap.xml) under **Sitemaps**. Inspect the homepage URL and select **Request indexing** if needed. Monitor searches for `Evan M Anto` in **Performance**.
 
 ## Credits
 
