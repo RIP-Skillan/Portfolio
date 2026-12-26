@@ -12,7 +12,6 @@
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    document.documentElement.classList.add('js')
     try {
       const theme = localStorage.getItem('evan.theme')
       if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
@@ -22,7 +21,14 @@
   <script type="module" src="./src/main.ts"></script>
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true">
+    <canvas></canvas>
+  </div>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="monogram" viewBox="0 0 48 40">
+      <path fill="currentColor" stroke="none" d="M13 3h34l-4 8H9zM9 16h29l-4 8H5zM5 29h24l-4 8H1z"/>
+      <circle fill="var(--accent)" stroke="none" cx="36" cy="33" r="4.5"/>
+    </symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
@@ -35,10 +41,7 @@
   <header>
     <div class="wrap header-inner">
       <a class="brand" href="#home" aria-label="Evan M Anto, home">
-        <svg viewBox="0 0 48 40" aria-hidden="true">
-          <path fill="currentColor" stroke="none" d="M13 3h34l-4 8H9zM9 16h29l-4 8H5zM5 29h24l-4 8H1z"/>
-          <circle fill="var(--accent)" stroke="none" cx="36" cy="33" r="4.5"/>
-        </svg>
+        <svg aria-hidden="true"><use href="#monogram"/></svg>
       </a>
       <nav id="navigation" aria-label="Main">
         <a href="#home" aria-current="location">Home</a>
@@ -47,7 +50,7 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="actions">
-        <button class="theme icon-btn" aria-label="Toggle color theme" hidden>
+        <button class="theme" aria-label="Dark mode" hidden>
           <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.4a9.1 9.1 0 0 1-11.2-11A9.13 9.13 0 1 0 20.8 14.4Z"/></svg>
           <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1v2.3M12 20.7V23M1 12h2.3m17.4 0H23M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
         </button>
@@ -73,13 +76,8 @@
           </div>
         </div>
       </div>
-      <div class="stage" hidden>
-        <div class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <canvas tabindex="0" role="img" aria-label="Interactive trefoil knot. Drag or use arrow keys to rotate. Press Home to reset." width="500" height="410"></canvas>
-        <div class="hint" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M8 8.5C4.5 9.2 2 10.6 2 12.3c0 2.4 4.48 4.3 10 4.3s10-1.9 10-4.3c0-1.8-2.6-3.3-6.3-3.9M8.9 13.4l3.2 3.2-3.2 3.2"/></svg>
-          <span>Drag to rotate</span>
-        </div>
+      <div class="portrait">
+        <svg aria-hidden="true"><use href="#monogram"/></svg>
       </div>
     </section>
 
@@ -90,20 +88,24 @@
       </div>
       <div class="projects">
         <article>
-          <div class="cover kafka">
+          <figure class="cover kafka">
             <img src="./images/kafka.avif" width="780" height="500" loading="lazy" alt="">
             <div class="wordmark" aria-hidden="true"><svg viewBox="0 0 48 42"><path d="M0 1h12v40H0zM32 1h15L28 21l19 20H32L13 21z" fill="currentColor" stroke="none"/></svg>Kafka OS</div>
-          </div>
-          <h3><a href="./Evan-M-Anto.pdf" class="project-link">Kafka OS <svg aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
+            <figcaption>AI-generated image</figcaption>
+          </figure>
+          <h3><a href="https://github.com/Spatikam/Kafka-OS" class="project-link">Kafka OS <svg aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
           <p>Operating system UI · Rust</p>
           <template>
             <p>How do you draw a desktop when the operating system is still taking shape? For my final-year project, I built the interface for a minimal x86 operating system in Rust.</p>
             <p>I wrote a compositor that brings the parts of the interface together on screen. Using embedded graphics let me draw directly within the constraints of our operating system.</p>
-            <a class="primary" href="./Evan-M-Anto.pdf" target="_blank" rel="noopener">View resume <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
+            <a class="primary" href="https://github.com/Spatikam/Kafka-OS" target="_blank" rel="noopener">View on GitHub <svg aria-hidden="true"><use href="#diagonal"/></svg></a>
           </template>
         </article>
         <article>
-          <div class="cover messenger"><img src="./images/messenger.avif" width="780" height="500" loading="lazy" alt=""></div>
+          <figure class="cover messenger">
+            <img src="./images/messenger.avif" width="780" height="500" loading="lazy" alt="">
+            <figcaption>AI-generated image</figcaption>
+          </figure>
           <h3><a href="https://github.com/RIP-Skillan/Geeks-Messenger" class="project-link">Geeks Messenger <svg aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
           <p>Terminal chat · C++20, Boost.Asio</p>
           <template>
@@ -113,7 +115,10 @@
           </template>
         </article>
         <article>
-          <div class="cover filters"><img src="./images/filters.avif" width="780" height="500" loading="lazy" alt=""></div>
+          <figure class="cover filters">
+            <img src="./images/filters.avif" width="780" height="500" loading="lazy" alt="">
+            <figcaption>AI-generated image</figcaption>
+          </figure>
           <h3><a href="https://github.com/RIP-Skillan/HPCS-Image_Filtering_with_OpenMP" class="project-link">Parallel Image Filtering <svg aria-hidden="true"><use href="#diagonal"/></svg></a></h3>
           <p>Image processing · C++, OpenMP</p>
           <template>

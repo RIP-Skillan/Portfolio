@@ -1,68 +1,81 @@
-# Evan M Anto · Portfolio
+# Evan M Anto · Developer portfolio
 
-A single-page software developer portfolio built with semantic HTML, modern CSS, TypeScript and Vite. The production site has no runtime dependencies, analytics, API keys or paid services. The interactive illustration projects a mathematical trefoil onto a 2D canvas.
+My portfolio brings together projects in operating systems, networking, and parallel computing. I built it with HTML, CSS, TypeScript, and Vite. The production site runs as static files with no runtime dependencies.
+
+[GitHub](https://github.com/RIP-Skillan) · [LinkedIn](https://www.linkedin.com/in/evan-m-anto) · [Résumé](public/Evan-M-Anto.pdf)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/portfolio-dark.jpg">
+  <img src="docs/images/portfolio-light.jpg" alt="Portfolio homepage with the interactive dot background and three featured project cards">
+</picture>
+
+## Featured projects
+
+| Project | What I built | Technologies |
+| --- | --- | --- |
+| [Kafka OS](https://github.com/Spatikam/Kafka-OS) | A desktop interface and compositor for a minimal x86 operating system | Rust, embedded graphics |
+| [Geeks Messenger](https://github.com/RIP-Skillan/Geeks-Messenger) | A terminal chat client and server with password-protected rooms | C++20, Boost.Asio, Protocol Buffers |
+| [Parallel Image Filtering](https://github.com/RIP-Skillan/HPCS-Image_Filtering_with_OpenMP) | Parallel Gaussian and median filters with pixel-by-pixel checks against single-threaded versions | C++, OpenMP |
+
+The project covers are AI-generated illustrations. Each image carries a visible disclosure on its card and in the project dialog.
 
 ## Run locally
 
-Use Node.js 24 and npm. From the project directory, run
+Use Node.js 24 and npm. From the repository root, run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. For a production preview, run `npm run build`, then `npm run preview`. The build puts a static site in `dist/` with relative URLs for either a custom domain or a GitHub Pages project path.
+Open the local URL printed by Vite. The site works without API keys or environment variables.
 
-For a single file you can open directly from disk, run `npm run standalone`. It places an HTML copy in `offline/` with the font, covers and PDF embedded. The deployed version in `dist/` loads the résumé only when requested.
-
-## Publish on GitHub Pages
-
-1. Review the email address, public résumé and links. The PDF includes your academic record and email. It omits your phone number.
-2. Create an empty public GitHub repository named `portfolio` without an initial README. In **Settings → Pages → Build and deployment**, set the source to **GitHub Actions**. If GitHub requires a first commit before showing this option, push first and then choose the source.
-3. From the unzipped directory, check `git status`. The archive includes the Git repository on `main`. If your extractor omitted the hidden `.git` directory, run `git init -b main`, `git add .` and `git commit -m "Add portfolio"` first.
-4. For the repository name above and the RIP-Skillan account, run
-
-```sh
-git remote add origin https://github.com/RIP-Skillan/portfolio.git
-git push -u origin main
-```
-
-The workflow runs the production build and browser tests before deploying `dist/`. The Actions tab shows the published URL. If you enabled Pages after pushing, open **Actions → Publish portfolio → Run workflow**. Later pushes to `main` repeat the process.
-
-For a username site at the domain root, name the repository `RIP-Skillan.github.io` and change the remote URL accordingly. See [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-## Edit the content
-
-| Location | Content |
+| Command | Result |
 | --- | --- |
-| `index.html` | Name, quote, links, experience, project cards and their detail templates |
-| `public/Evan-M-Anto.pdf` | Downloadable public résumé |
-| `public/images/` | Locally stored AVIF cover illustrations, 780 × 500 pixels |
-| `src/style.css` | Light and dark palettes, typography, responsive layouts and motion |
-| `src/knot.ts` | Drawing, keyboard controls, dragging and motion preferences |
-| `src/main.ts` | Menu, theme, dialog, email copy and GitHub list |
-| `src/repositories.ts` | GitHub handle, request, cache and filters |
-| `src/repos.json` | Fallback public repository names, languages and push dates |
+| `npm run build` | Type-checks the project and writes the production site to `dist/` |
+| `npm run preview` | Serves the most recent production build locally |
+| `npm run standalone` | Builds `offline/Evan-Portfolio.html` with the font, artwork, and PDF embedded |
+| `npm test` | Builds the site and runs the Playwright suite against the production preview |
 
-The artwork illustrates each project. Kafka OS points to the résumé because no public repository was supplied. To change a card destination, edit both the title link and its detail template in the same article.
+### Browser tests
 
-## Profile updates and privacy
-
-**View all projects** immediately shows a saved list. When a visitor opens it, the site requests up to 100 public repositories sorted by last push from the [GitHub REST API](https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user). An hour-long browser cache limits repeat requests. Forks, archived entries, private entries and Nightshift are excluded. If the request fails, the saved list remains usable. When removing a project, update the exclusion in `parseRepos` and the fallback list as well.
-
-LinkedIn, LeetCode and HackerRank open the URLs provided in the résumé. The site does not scrape profiles or store credentials. The contact address is a mail link with a clipboard shortcut where supported. No form data is sent to a server.
-
-## Performance and accessibility
-
-Only the requested theme and the public repository cache are stored locally. The small CSS bundle is included in the page to avoid a blocking network request. The browser can cache the font, script and project artwork independently. The trefoil stops rendering when idle, in a background tab or off screen. Drag it, focus it and use the arrow keys, or press Home to reset its orientation. Reduced motion disables automatic movement and transition effects.
-
-For testing, install Chromium once and then run the suite.
+Install Chromium once before running the tests.
 
 ```sh
 npx playwright install chromium
 npm test
 ```
 
-The Playwright tests cover 320–1440 px layouts, touch and keyboard navigation, theme persistence, résumé download, repository filtering and caching, offline fallback, and basic access with JavaScript disabled. The GitHub requests in the suite are simulated so CI does not depend on API availability.
+The [Playwright tests](tests/portfolio.spec.ts) cover responsive layouts from 320 to 1440 pixels, keyboard and touch navigation, theme persistence, reduced motion, project links and captions, the résumé download, and basic navigation with JavaScript disabled. The suite simulates GitHub responses to exercise caching and network failures.
 
-Manrope is bundled under the SIL Open Font License in `public/fonts/LICENSE.txt`.
+## How the site works
+
+- **Project navigation.** Each card links directly to its repository. With JavaScript enabled, it opens a project dialog. Use the arrow keys to browse, then press Escape to return focus to the original card.
+- **GitHub updates.** Opening **View all projects** shows a saved list immediately. When the one-hour cache expires, the site requests up to 100 public repositories ordered by their latest push. The saved list stays available if GitHub is unreachable. [Repository loader](src/repositories.ts) · [Offline data](src/repos.json)
+- **Themes and motion.** The site follows the system color scheme until a visitor chooses a theme. Two layers of dots respond to pointer movement and stop drawing when idle or when the tab is hidden. Reduced motion keeps the background still. [Styles](src/style.css) · [Background](src/background.ts)
+- **Privacy.** The site stores the theme preference and repository cache locally. It loads its font and artwork from the same origin and uses no analytics. Contact and profile links open the visitor’s email app or the relevant profile.
+
+## Update the portfolio
+
+| File | Content |
+| --- | --- |
+| [index.html](index.html) | Introduction, profile links, project cards and detail templates, experience, and contact information |
+| [public/images/](public/images/) | AVIF project covers, sized at 780 × 500 pixels |
+| [public/Evan-M-Anto.pdf](public/Evan-M-Anto.pdf) | Public résumé used by the download and preview links |
+| [src/main.ts](src/main.ts) | Navigation, theme switcher, dialogs, and clipboard controls |
+
+When updating a project, set the same repository URL on the title link and the **View on GitHub** link in its template. Keep the disclosure inside the cover figure for AI-generated artwork. The dialog reuses that figure.
+
+The portrait frame has a 4:5 aspect ratio. To use a photograph, save it as `public/images/portrait.avif` and replace the SVG inside `.portrait` with `<img src="./images/portrait.avif" alt="Evan M Anto">`.
+
+## Deploy to GitHub Pages
+
+1. Push the repository to GitHub with `main` as the default branch.
+2. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source.
+3. Open **Actions → Publish portfolio** and run the workflow. The deployment job reports the published URL.
+
+The [Pages workflow](.github/workflows/pages.yml) runs on subsequent pushes to `main`. It builds the site, runs the browser tests, and deploys `dist/` after they pass. Relative asset paths support hosting at the domain root or under a repository path.
+
+## Credits
+
+[Manrope](public/fonts/LICENSE.txt) is bundled under the SIL Open Font License.

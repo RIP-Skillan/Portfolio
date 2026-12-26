@@ -1,34 +1,24 @@
-import { mountKnot } from './knot'
+import { mountBackground } from './background'
 import { loadRepos, account } from './repositories'
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const root = document.documentElement
 const theme = get('button.theme')
 const pref = matchMedia('(prefers-color-scheme: dark)')
-mountKnot(get<HTMLCanvasElement>('canvas'))
+const setBackgroundTheme = mountBackground(get<HTMLCanvasElement>('.backdrop canvas'))
 function syncTheme() {
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : pref.matches
   theme.setAttribute('aria-pressed', String(dark))
-  theme.setAttribute('aria-label', 'Dark mode')
   theme.title = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  setBackgroundTheme(dark)
 }
 theme.hidden = false
 syncTheme()
 pref.addEventListener('change', syncTheme)
-function changeTheme() {
+theme.onclick = () => {
   root.dataset.theme = theme.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark'
   try { localStorage.setItem('evan.theme', root.dataset.theme) } catch {}
   syncTheme()
-}
-
-theme.onclick = () => {
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    changeTheme()
-    return
-  }
-  const box = theme.getBoundingClientRect()
-  root.style.setProperty('--origin', (box.left+box.width/2) + 'px ' + (box.top+box.height/2) + 'px')
-  document.startViewTransition(changeTheme)
 }
 
 const menu = get('.menu'), nav = get('nav')
