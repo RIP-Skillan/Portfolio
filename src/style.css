@@ -106,12 +106,10 @@ nav a[aria-current]::after { transform: scale(1); }
 h1 { font-size: min(7.6vw,107px); font-weight: 800; letter-spacing: -.062em; word-spacing: .075em; line-height: 1.06; margin-left: -.054em; }
 .period { display: inline-block; width: .145em; height: .145em; border-radius: 50%; margin-left: .06em; background: var(--accent); overflow: hidden; color: transparent; }
 .role { font-size: clamp(29px, 2.9vw, 42px); line-height: 1.25; margin-top: 8px; letter-spacing: -.038em; word-spacing: .04em; font-weight: 550; }
-.quote { margin: 24px 0 0; color: var(--muted); }
 blockquote {
-  font: italic clamp(19px,1.65vw,24px)/1.45 Georgia, 'Times New Roman', serif;
+  margin-top: 24px; color: var(--muted); font: italic clamp(19px,1.65vw,24px)/1.45 Georgia, 'Times New Roman', serif;
   max-width: 20em; text-wrap: balance; letter-spacing: -.014em;
 }
-.quote figcaption { margin-top: 7px; font-size: 13px; font-weight: 600; }
 .intro-actions { margin-top: 36px; gap: 24px; }
 .primary {
   background: light-dark(#cf4009, #f5f5f5); color: var(--paper);
@@ -238,7 +236,7 @@ dialog .cover { border-radius: 0; max-height: 36vh; width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   .intro > * { animation: arrive .48s var(--ease) backwards; }
   .role { animation-delay: 40ms; }
-  .quote { animation-delay: 80ms; }
+  blockquote { animation-delay: 80ms; }
   .intro-actions { animation-delay: 120ms; }
   .dialog-art .cover { animation: reveal-cover .24s var(--ease); }
   @keyframes reveal-cover { from { opacity: .65; transform: scale(1.025); } }
@@ -257,8 +255,7 @@ dialog .cover { border-radius: 0; max-height: 36vh; width: 100%; }
   nav a { font-size: 14px; }
   .hero { grid-template-columns: 54% 46%; }
   h1 { font-size: 7.2vw; }
-  .quote { margin-top: 16px; }
-  blockquote { font-size: 18px; padding-right: 10px; }
+  blockquote { font-size: 18px; margin-top: 16px; padding-right: 10px; }
   .intro-actions { gap: 16px; }
   .primary { padding: 14px 20px; gap: 10px; }
   .social { gap: 7px; }
