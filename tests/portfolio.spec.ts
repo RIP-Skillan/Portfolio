@@ -4,9 +4,13 @@ test('requests only local assets on load and fits desktop through small phones',
   const hosts = new Set<string>()
   page.on('request', r => hosts.add(new URL(r.url()).hostname))
   await page.goto('/')
+  const portrait = page.getByRole('img', { name: 'Evan M Anto' })
   for (const width of [1440, 1024, 768, 741, 540, 390, 320]) {
     await page.setViewportSize({width, height: 900})
     await expect(page.getByRole('heading',{name:/Evan M Anto/})).toBeVisible()
+    await expect(portrait).toBeVisible()
+    const ratio = await portrait.evaluate((img: HTMLImageElement) => img.offsetWidth / img.offsetHeight)
+    expect(ratio).toBeCloseTo(4 / 5, 2)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const lines = await page.locator('h1').evaluate(h => h.clientHeight/parseFloat(getComputedStyle(h).lineHeight))
     expect(lines).toBeLessThan(1.2)

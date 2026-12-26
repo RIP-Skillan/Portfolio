@@ -60,13 +60,13 @@ The [Playwright tests](tests/portfolio.spec.ts) cover responsive layouts from 32
 | File | Content |
 | --- | --- |
 | [index.html](index.html) | Introduction, profile links, project cards and detail templates, experience, and contact information |
-| [public/images/](public/images/) | AVIF project covers, sized at 780 × 500 pixels |
+| [public/images/](public/images/) | Portrait and 780 × 500 pixel project covers in AVIF format |
 | [public/Evan-M-Anto.pdf](public/Evan-M-Anto.pdf) | Public résumé used by the download and preview links |
 | [src/main.ts](src/main.ts) | Navigation, theme switcher, dialogs, and clipboard controls |
 
 When updating a project, set the same repository URL on the title link and the **View on GitHub** link in its template. Keep the disclosure inside the cover figure for AI-generated artwork. The dialog reuses that figure.
 
-The portrait frame has a 4:5 aspect ratio. To use a photograph, save it as `public/images/portrait.avif` and replace the SVG inside `.portrait` with `<img src="./images/portrait.avif" alt="Evan M Anto">`.
+To update the portrait, keep the original in the Git-ignored `upload/` folder and export the web copy to [public/images/portrait.avif](public/images/portrait.avif). Set the image dimensions in `index.html` to match the new file. The frame uses a 4:5 aspect ratio. Adjust `object-position` on `.portrait` in `src/style.css` to change the framing.
 
 ## Deploy to GitHub Pages
 
